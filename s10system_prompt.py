@@ -176,9 +176,11 @@ def agent_loop(messages: list, context: dict):
     """Main loop — uses assembled system prompt instead of hardcoded SYSTEM."""
     system = get_system_prompt(context)
     while True:
+        # 传进来的两个参数要在这里用到
         response = client.messages.create(
             model=MODEL, system=system, messages=messages, tools=TOOLS, max_tokens=8000
         )
+
         messages.append({"role": "assistant", "content": response.content})
         if response.stop_reason != "tool_use":
             return
@@ -218,3 +220,5 @@ if __name__ == "__main__":
             if getattr(block, "type", None) == "text":
                 print(block.text)
         print()
+
+# update_context是首次在本地目录里面加载出context，然后把history 和 context 传到agent_loop
