@@ -44,8 +44,7 @@ client = Anthropic(base_url=os.getenv("ANTHROPIC_BASE_URL"))
 MODEL = os.environ["MODEL_ID"]
 CURRENT_TODOS: list[dict] = []
 SYSTEM = (
-    f"你是位于 {WORKDIR} 的编码智能体。 "
-    "遇到复杂子问题时，用 task 工具启动子智能体。"
+    f"你是位于 {WORKDIR} 的编码智能体。 " "遇到复杂子问题时，用 task 工具启动子智能体。"
 )
 # s06：子智能体有独立的 system prompt — 没有 task，不可递归
 SUB_SYSTEM = (
@@ -351,7 +350,9 @@ def spawn_subagent(description: str) -> str:
                     )
                     continue
                 handler = SUB_HANDLERS.get(block.name)
-                output = handler(**block.input) if handler else f"未知工具：{block.name}"
+                output = (
+                    handler(**block.input) if handler else f"未知工具：{block.name}"
+                )
                 trigger_hooks("PostToolUse", block, output)
                 print(f"  \033[90m[sub] {block.name}: {str(output)[:100]}\033[0m")
                 results.append(
